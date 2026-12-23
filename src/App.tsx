@@ -6,7 +6,6 @@ const SECTIONS = ['home', 'about', 'skills', 'projects', 'opensource', 'contact'
 export default function App() {
   const [index, setIndex] = useState(0)
   const lock = useRef(false)
-  const touchStart = useRef<number | null>(null)
 
   const goTo = useCallback((i: number) => {
     if (i < 0 || i >= SECTIONS.length) return
@@ -23,24 +22,33 @@ export default function App() {
       if (e.deltaY > 0) { goTo(index + 1) } else { goTo(index - 1) }
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(index + 1) }
-      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(index - 1) }
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goTo(index + 1) }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(index - 1) }
+      if (e.key === 'Home') { e.preventDefault(); goTo(0) }
+      if (e.key === 'End') { e.preventDefault(); goTo(SECTIONS.length - 1) }
     }
     window.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('keydown', onKey)
     return () => { window.removeEventListener('wheel', onWheel); window.removeEventListener('keydown', onKey) }
   }, [index, goTo])
 
-  const onTouchStart = (e: React.TouchEvent) => { touchStart.current = e.touches[0].clientY }
+  const touchX = useRef<number | null>(null)
+  const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0].clientX }
   const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStart.current === null) return
-    const dy = touchStart.current - e.changedTouches[0].clientY
-    if (Math.abs(dy) > 50) { if (dy > 0) { goTo(index + 1) } else { goTo(index - 1) } }
-    touchStart.current = null
+    if (touchX.current === null) return
+    const dx = touchX.current - e.changedTouches[0].clientX
+    if (Math.abs(dx) > 50) { if (dx > 0) { goTo(index + 1) } else { goTo(index - 1) } }
+    touchX.current = null
   }
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#e63946] text-[#f5f1ea] relative" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="fixed left-6 bottom-6 z-50 flex gap-3">
+        <button onClick={() => goTo(index - 1)} disabled={index === 0} className="border border-[#f5f1ea] px-4 py-2 disabled:opacity-30">Prev</button>
+        <button onClick={() => goTo(index + 1)} disabled={index === SECTIONS.length - 1} className="border border-[#f5f1ea] px-4 py-2 disabled:opacity-30">Next</button>
+      </div>
       <nav className="fixed right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-3">
         {SECTIONS.map((s, i) => (
           <button key={s} onClick={() => goTo(i)} aria-label={s}
@@ -48,10 +56,10 @@ export default function App() {
         ))}
       </nav>
 
-      <div className="h-full transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)]" style={{ transform: `translateY(-${index * 100}vh)` }}>
-        <section className="h-screen"><Hero active={index === 0} /></section>
+      <div className="h-full flex transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)]" style={{ transform: `translateX(-${index * 100}vw)` }}>
+        <section className="h-screen w-screen flex-shrink-0"><Hero active={index === 0} /></section>
 
-        <section className="h-screen flex items-center px-6 md:px-16">
+        <section className="h-screen w-screen flex-shrink-0 flex items-center px-6 md:px-16">
           <div className="max-w-5xl mx-auto w-full">
             <p className="uppercase tracking-[0.3em] text-sm mb-4 opacity-70">02 — About</p>
             <h2 className="text-6xl md:text-9xl font-black tracking-tight leading-[0.85] mb-8">Beyond<br />the Code.</h2>
@@ -74,7 +82,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="h-screen flex items-center px-6 md:px-16">
+        <section className="h-screen w-screen flex-shrink-0 flex items-center px-6 md:px-16">
           <div className="max-w-6xl mx-auto w-full">
             <p className="uppercase tracking-[0.3em] text-sm mb-4 opacity-70">03 — Skills</p>
             <h2 className="text-6xl md:text-9xl font-black tracking-tight leading-[0.85] mb-10">Skillset.</h2>
@@ -97,7 +105,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="h-screen flex items-center px-6 md:px-16 ">
+        <section className="h-screen w-screen flex-shrink-0 flex items-center px-6 md:px-16 ">
           <div className="max-w-6xl mx-auto w-full py-10">
             <p className="uppercase tracking-[0.3em] text-sm mb-4 opacity-70">04 — Projects</p>
             <h2 className="text-6xl md:text-9xl font-black tracking-tight leading-[0.85] mb-10">Selected<br />Work.</h2>
@@ -127,7 +135,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="h-screen flex items-center px-6 md:px-16">
+        <section className="h-screen w-screen flex-shrink-0 flex items-center px-6 md:px-16">
           <div className="max-w-5xl mx-auto w-full">
             <p className="uppercase tracking-[0.3em] text-sm mb-4 opacity-70">05 — Open Source</p>
             <h2 className="text-6xl md:text-9xl font-black tracking-tight leading-[0.85] mb-6">Building<br />in the Open.</h2>
@@ -152,7 +160,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="h-screen flex flex-col justify-between px-6 md:px-16 py-12">
+        <section className="h-screen w-screen flex-shrink-0 flex flex-col justify-between px-6 md:px-16 py-12">
           <div className="max-w-6xl mx-auto w-full">
             <p className="uppercase tracking-[0.3em] text-sm mb-4 opacity-70">06 — Contact</p>
             <h2 className="text-5xl md:text-8xl font-black tracking-tight leading-[0.9] mb-8">Let's Build<br />Something Together.</h2>

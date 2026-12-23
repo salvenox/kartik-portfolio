@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 
 export default function Hero({ active }: { active: boolean }) {
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState(1)
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   useEffect(() => {
     if (!active) return
+    setProgress(0)
     if (reduced) { setProgress(1); return }
     let raf = 0
     const start = performance.now()
@@ -37,16 +38,16 @@ export default function Hero({ active }: { active: boolean }) {
       </div>
 
       <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center w-full max-w-6xl mx-auto">
-        <div style={{ opacity: progress, transform: `translateY(${(1 - progress) * 40}px)` }}>
+        <div>
           <p className="uppercase tracking-[0.3em] text-sm mb-4">Portfolio</p>
-          <h1 className="text-5xl md:text-8xl font-black leading-[0.9] tracking-tight">
-            Kartik<br />Yadav
+          <h1 className="text-6xl md:text-[11rem] font-black leading-[0.8] leading-[0.9] tracking-tight">
+            KARTIK<br />YADAV
           </h1>
           <p className="mt-6 text-lg md:text-xl max-w-md opacity-90">
             First-year B.Tech CSE · AI &amp; ML · Newton School of Technology
           </p>
         </div>
-        <div className="flex justify-center md:justify-end" style={{ opacity: progress, transform: `scale(${0.9 + progress * 0.1})` }}>
+        <div className="flex justify-center md:justify-end">
           <div className="w-56 h-56 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-[#f5f1ea] shadow-2xl">
             <img src="/images/profile-cutout.png" alt="Kartik Yadav" className="w-full h-full object-contain" />
           </div>
